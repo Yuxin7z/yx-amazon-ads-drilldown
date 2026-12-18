@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>广告下钻看板</title>
+<!-- yx-amazon-ads-drilldown 看板模板（MIT）。只填 #yx-data 里的数据，不改样式和结构。离线可用，不加载任何外部资源。 -->
+<style>
+:root{
+  --ink:#181d26;--body:#333840;--muted:#5c6068;--hair:#dddddd;--soft:#f8fafc;--strong:#e0e2e6;--canvas:#ffffff;
+  --cut:#aa2d00;--cut-bg:#fbeee8;--add:#0f6b2f;--add-bg:#e9f5ec;--slight:#9a6a00;--slight-bg:#fdf5df;--gray-bg:#f1f2f4;
+  --link:#1b61c9;--hi:#f4d35e;
+  --zh:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --num:"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--soft);color:var(--body);font-family:var(--zh);font-size:15px;line-height:1.55}
+.wrap{max-width:1360px;margin:0 auto;padding:24px 24px 64px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 24px;padding-bottom:16px;border-bottom:1px solid var(--hair)}
+h1{margin:0;font-size:26px;font-weight:600;color:var(--ink)}
+.sub{color:var(--muted);font-size:14px}
+.brand{margin-left:auto;color:#9a9da3;font-size:12px}
+.notes{margin:12px 0 0;padding:10px 14px;background:var(--canvas);border:1px solid var(--hair);border-radius:8px;font-size:13px;color:var(--muted)}
+.notes:empty{display:none}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:20px 0}
+.kpi{background:var(--canvas);border:1px solid var(--hair);border-radius:10px;padding:14px 16px}
+.kpi .k{font-size:13px;color:var(--muted)}
+.kpi .v{font-family:var(--num);font-size:26px;font-weight:600;color:var(--ink);margin-top:4px}
+.kpi .d{font-family:var(--num);font-size:12px;margin-top:2px;color:var(--muted)}
+.up-bad{color:var(--cut)}.up-good{color:var(--add)}
+.baskets{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.basket{background:var(--canvas);border:1px solid var(--hair);border-radius:12px;overflow:hidden}
+.basket h2{margin:0;padding:12px 18px;font-size:18px;font-weight:600;color:#fff;display:flex;align-items:center;gap:8px}
+.basket.cut h2{background:var(--cut)}.basket.add h2{background:var(--add)}
+.basket .row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:11px 18px;border-top:1px solid var(--hair)}
+.basket .row:first-of-type{border-top:0}
+.basket .nm{font-weight:600;color:var(--ink);word-break:break-word}
+.basket .why{grid-column:1;font-size:13px;color:var(--muted)}
+.basket .act{grid-row:1/3;grid-column:2;align-self:center;font-size:13px;font-weight:600;padding:4px 10px;border-radius:6px;max-width:280px;text-align:right}
+.basket.cut .act{background:var(--cut-bg);color:var(--cut)}.basket.add .act{background:var(--add-bg);color:var(--add)}
+.layer-tag{display:inline-block;font-size:11px;color:var(--muted);border:1px solid var(--hair);border-radius:4px;padding:0 5px;margin-right:6px;font-weight:500}
+.empty{padding:16px 18px;color:var(--muted);font-size:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:28px 0 0;border-bottom:1px solid var(--hair)}
+.tab{font:inherit;font-size:14px;cursor:pointer;background:transparent;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;padding:9px 14px;color:var(--muted);transition:color .15s,background .15s}
+.tab:hover{color:var(--ink);background:var(--canvas)}
+.tab:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.tab[aria-selected="true"]{background:var(--canvas);border-color:var(--hair);color:var(--ink);font-weight:600;margin-bottom:-1px}
+.tab .n{font-family:var(--num);font-size:12px;margin-right:4px;opacity:.7}
+.panel{background:var(--canvas);border:1px solid var(--hair);border-top:0;border-radius:0 0 12px 12px;padding:18px}
+.panel[hidden]{display:none}
+.lead{margin:0 0 14px;color:var(--muted);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--hair);background:var(--soft);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--hair);vertical-align:top}
+td.n,th.n{text-align:right;font-family:var(--num);white-space:nowrap}
+tr:hover td{background:#fbfbfc}
+.b{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.b-cut_noorder,.b-cut_loss{background:var(--cut-bg);color:var(--cut)}
+.b-slight{background:var(--slight-bg);color:var(--slight)}
+.b-effective{background:var(--add-bg);color:var(--add)}
+.b-insufficient{background:var(--gray-bg);color:var(--muted)}
+.st-亏{color:var(--cut);font-weight:600}.st-略亏{color:var(--slight);font-weight:600}.st-赚{color:var(--add);font-weight:600}
+.tag{display:inline-block;font-size:11px;font-weight:600;background:var(--ink);color:#fff;border-radius:4px;padding:0 5px;margin-left:6px}
+.share{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.share .bar{width:90px;height:8px;background:var(--gray-bg);border-radius:4px;overflow:hidden}
+.share .bar i{display:block;height:100%;background:var(--ink)}
+.pos-PP .share .bar i{background:var(--cut)}.pos-ROS .share .bar i{background:var(--add)}
+.camp{margin-bottom:18px}.camp h3{margin:0 0 6px;font-size:15px;color:var(--ink)}
+.shifted{color:var(--cut);font-size:12px;font-weight:600;margin-left:8px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.chip{font:inherit;font-size:13px;cursor:pointer;border:1px solid var(--hair);background:var(--canvas);border-radius:999px;padding:5px 12px;color:var(--body);min-height:32px;transition:background .15s}
+.chip:hover{background:var(--soft)}.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip:focus-visible,.search:focus-visible,.exp:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.search{font:inherit;font-size:14px;border:1px solid var(--hair);border-radius:8px;padding:6px 12px;min-width:220px;margin-left:auto}
+.exp{cursor:pointer;background:transparent;border:1px solid var(--hair);border-radius:6px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;margin-right:8px;vertical-align:middle}
+.exp svg{transition:transform .15s}.exp[aria-expanded="true"] svg{transform:rotate(90deg)}
+tr.child td{background:var(--soft);font-size:13px}tr.child td:first-child{padding-left:48px}
+.verdict{display:grid;gap:14px}
+.vcard{border:1px solid var(--hair);border-left:6px solid var(--ink);border-radius:10px;padding:14px 18px}
+.vcard.c1{border-left-color:var(--cut)}.vcard.c2{border-left-color:var(--link)}.vcard.c3{border-left-color:#6b4fa0}
+.vcard h3{margin:0 0 8px;font-size:17px;color:var(--ink)}
+.vcard ul{margin:4px 0 0;padding-left:20px}.vcard .lab{font-size:12px;color:var(--muted);margin-top:8px}
+.check{margin-top:18px;border:1px dashed var(--border,#9297a0);border-radius:10px;padding:14px 18px}
+.check h3{margin:0 0 6px;font-size:16px;color:var(--ink)}
+.formula{font-family:var(--num);background:var(--soft);border:1px solid var(--hair);border-radius:8px;padding:12px 14px;color:var(--ink);overflow-x:auto}
+footer{margin-top:28px;color:#9a9da3;font-size:12px;text-align:center}
+@media (max-width:960px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.baskets{grid-template-columns:1fr}.search{margin-left:0;width:100%}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1 id="title">广告下钻看板</h1><div class="sub" id="period"></div></div>
+    <div class="brand">yx-amazon-ads-drilldown · 公众号「于新」</div>
+  </header>
+  <div class="notes" id="notes"></div>
+  <section class="kpis" id="kpis" aria-label="本期与上期"></section>
+  <section class="baskets">
+    <div class="basket cut"><h2>该砍的低效流量</h2><div id="cut"></div></div>
+    <div class="basket add"><h2>该加的有效流量</h2><div id="add"></div></div>
+  </section>
+  <nav class="tabs" role="tablist" id="tabs" aria-label="八层下钻"></nav>
+  <div id="panels"></div>
+  <footer>心法：增加有效流量，降低低效流量。一层一层往下钻，钻到具体问题，就有了抓手。<br>示例数据与阈值以「本次用的参考值」为准；广告位为推测项的已标注。</footer>
+</div>
+
+<script id="yx-data" type="application/json">
+{"meta":{"title":"示例：宠物饮水机（虚构数据）","currency":"USD","adTypes":["SP"],"cur":{"from":"2026-11-20","to":"2026-12-03"},"prev":{"from":"2026-11-06","to":"2026-11-19"},"notes":["这是模板自带的示例数据。用 skill 跑一次，这里会换成你的数据。"]},
+"thresholds":[{"name":"盈亏 ACoS（扣广告前毛利率）","value":"30%","source":"示例"}],
+"kpi":{"cur":{"spend":1200,"sales":3400,"acos":0.353,"tacos":0.15,"orders":140,"totalSales":8000},"prev":{"spend":800,"sales":3300,"acos":0.242,"tacos":0.10,"orders":137,"totalSales":8000}},
+"cut":[{"layer":"广告位","name":"商品页面 · 活动 B","why":"点击占比 10%→50%，ACoS 105%","action":"降基础竞价 0.35→0.25；其余位置 +100%→+180%"}],
+"add":[{"layer":"搜索词","name":"quiet cat fountain 3l","why":"4 周稳定出单，ACoS 14%","action":"拎出来单独打精准"}],
+"tacos":[],"campaigns":[],"placements":[],"adGroups":[],"keywords":[],"terms":[],
+"verdict":[{"case":1,"title":"位置变了 → 流量问题","evidence":["示例"],"actions":["示例"]}],
+"checkYourself":[]}
+</script>
+<script>
+(function(){
+var D=JSON.parse(document.getElementById('yx-data').textContent);
+var M=D.meta||{},CUR=M.currency==='USD'||!M.currency?'$':(M.currency+' ');
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function money(v){return v==null?'无':CUR+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function pct(v){return v==null?'无':(v*100).toFixed(1)+'%';}
+function num(v){return v==null?'无':Number(v).toLocaleString('en-US');}
+function pts(a,b){if(a==null||b==null)return '';var d=(a-b)*100;return (d>=0?'+':'')+d.toFixed(1)+' 个点';}
+var BK={cut_noorder:'低效 · 只花钱不出单',cut_loss:'低效 · 很亏',slight:'略亏',effective:'有效',insufficient:'数据不够'};
+function badge(k){return k?'<span class="b b-'+esc(k)+'">'+esc(BK[k]||k)+'</span>':'';}
+var POS={TOS:'搜索顶部',ROS:'其余位置',PP:'商品页面'};
+var chev='<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+document.getElementById('title').textContent='广告下钻看板 · '+(M.title||'');
+document.title='广告下钻看板 · '+(M.title||'');
+var per=[];if(M.cur)per.push('本期 '+M.cur.from+' ~ '+M.cur.to);if(M.prev)per.push('上期 '+M.prev.from+' ~ '+M.prev.to);if(M.adTypes)per.push(M.adTypes.join(' + '));
+document.getElementById('period').textContent=per.join('　·　');
+document.getElementById('notes').innerHTML=(M.notes||[]).map(esc).join('<br>');
+
+var K=D.kpi||{},c=K.cur||{},p=K.prev||{};
+var kd=[['广告花费','spend',money,'up-bad'],['广告销售额','sales',money,'up-good'],['ACoS','acos',pct,'up-bad'],['广告费占比 TACoS','tacos',pct,'up-bad'],['广告订单','orders',num,'up-good']];
+document.getElementById('kpis').innerHTML=kd.map(function(x){var a=c[x[1]],b=p[x[1]],d='';
+  if(a!=null&&b!=null){var up=a>b;var cls=a===b?'':(up?x[3]:(x[3]==='up-bad'?'up-good':'up-bad'));
+    d=(x[1]==='acos'||x[1]==='tacos')?pts(a,b):((up?'+':'')+(b?((a-b)/b*100).toFixed(1)+'%':''));d='<div class="d '+cls+'">上期 '+x[2](b)+'　'+d+'</div>';}
+  return '<div class="kpi"><div class="k">'+x[0]+'</div><div class="v">'+x[2](a)+'</div>'+d+'</div>';}).join('');
+
+function basketRows(arr){if(!arr||!arr.length)return '<div class="empty">本次没有</div>';
+  return arr.map(function(r){return '<div class="row"><div class="nm"><span class="layer-tag">'+esc(r.layer)+'</span>'+esc(r.name)+'</div><div class="act">'+esc(r.action)+'</div><div class="why">'+esc(r.why)+'</div></div>';}).join('');}
+document.getElementById('cut').innerHTML=basketRows(D.cut);
+document.getElementById('add').innerHTML=basketRows(D.add);
+
+function tbl(head,rows,emptyTxt){if(!rows.length)return '<div class="empty">'+(emptyTxt||'本次没有这层数据')+'</div>';
+  return '<div class="scroll"><table><thead><tr>'+head.map(function(h){return '<th'+(h[1]?' class="n"':'')+'>'+h[0]+'</th>';}).join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';}
+
+var panels=[];
+panels.push(['利润',function(){return '<p class="lead">能马上影响利润、又能马上调的，只有广告。有效还是低效，看这份流量最后有没有变成利润。</p><div class="formula">利润 = 销售额 −（广告 + FBA + 佣金 + 产品成本 + 头程）<br>盈亏线：ACoS = 扣广告前毛利率</div>'+thr();}]);
+panels.push(['广告费占比',function(){var r=(D.tacos||[]).map(function(x){return '<tr><td>'+esc(x.campaign)+'</td><td class="n">'+money(x.spendPrev)+'</td><td class="n">'+money(x.spendCur)+'</td><td class="n">'+pct(x.sharePrev)+'</td><td class="n">'+pct(x.shareCur)+'</td><td class="n">'+pts(x.shareCur,x.sharePrev)+'</td></tr>';});
+  return '<p class="lead">TACoS = 各活动花费之和 ÷ 产品总销售额（不是 ACoS 相加）。每个活动占掉的份额 = 它的花费 ÷ 总销售额，先查份额涨得最多的。</p>'+tbl([['活动'],['上期花费',1],['本期花费',1],['上期份额',1],['本期份额',1],['变化',1]],r,'没有产品总销售额，未算广告费占比');}]);
+panels.push(['活动',function(){var r=(D.campaigns||[]).map(function(x){return '<tr><td>'+esc(x.name)+(x.note?'<div class="sub">'+esc(x.note)+'</div>':'')+'</td><td class="n">'+money(x.spend)+'</td><td class="n">'+money(x.sales)+'</td><td class="n">'+num(x.orders)+'</td><td class="n">'+pct(x.acosPrev)+'</td><td class="n">'+pct(x.acos)+'</td><td><span class="st-'+esc(x.status)+'">'+esc(x.status)+'</span></td></tr>';});
+  return '<p class="lead">ACoS 和扣广告前毛利率比：低于是赚，高于是亏；略亏又在推位置的，算在买位置，不算低效。</p>'+tbl([['活动'],['花费',1],['销售额',1],['订单',1],['上期 ACoS',1],['本期 ACoS',1],['状态']],r);}]);
+panels.push(['广告位',function(){var L=D.placements||[];if(!L.length)return '<div class="empty">本次没有这层数据</div>';
+  return '<p class="lead">点击占比变化大、而且挪去的位置 ACoS 高于盈亏线，就是低效流量的入口。广告位只能往上加百分比，不能单独减。</p>'+L.map(function(g){var r=(g.rows||[]).map(function(x){return '<tr class="pos-'+esc(x.pos)+'"><td>'+esc(POS[x.pos]||x.pos)+'</td><td class="n">'+num(x.clicks)+'</td><td class="n"><div class="share"><span>'+pct(x.sharePrev)+' → '+pct(x.share)+'</span><span class="bar"><i style="width:'+Math.round((x.share||0)*100)+'%"></i></span></div></td><td class="n">'+money(x.spend)+'</td><td class="n">'+money(x.cpc)+'</td><td class="n">'+pct(x.acos)+'</td></tr>';});
+    return '<div class="camp"><h3>'+esc(g.campaign)+(g.shifted?'<span class="shifted">位置变了</span>':'')+'</h3>'+tbl([['广告位'],['点击',1],['点击占比 上期 → 本期',1],['花费',1],['CPC',1],['ACoS',1]],r)+'</div>';}).join('');}]);
+panels.push(['广告组',function(){var r=(D.adGroups||[]).map(function(x){return '<tr><td>'+esc(x.campaign)+'</td><td>'+esc(x.name)+'</td><td class="n">'+money(x.spendPrev)+'</td><td class="n">'+money(x.spend)+'</td><td class="n">'+num(x.orders)+'</td><td class="n">'+pct(x.acosPrev)+'</td><td class="n">'+pct(x.acos)+'</td></tr>';});
+  return '<p class="lead">一个活动里有多个广告组；看是哪个组把活动拖下水。</p>'+tbl([['活动'],['广告组'],['上期花费',1],['本期花费',1],['订单',1],['上期 ACoS',1],['本期 ACoS',1]],r);}]);
+panels.push(['关键词',function(){var r=(D.keywords||[]).map(function(x){return '<tr><td>'+esc(x.keyword)+(x.stable?'<span class="tag">订单稳</span>':'')+'<div class="sub">'+esc(x.campaign)+' / '+esc(x.adGroup)+'</div></td><td>'+esc(x.match)+'</td><td class="n">'+num(x.clicks)+'</td><td class="n">'+money(x.spend)+'</td><td class="n">'+num(x.orders)+'</td><td class="n">'+pct(x.cvr)+'</td><td class="n">'+pct(x.acosPrev)+'</td><td class="n">'+pct(x.acos)+'</td><td>'+badge(x.basket)+'</td></tr>';});
+  return '<p class="lead">组里投放的词。老的出单词订单稳，说明有效流量没丢，问题在别处。</p>'+tbl([['投放词'],['匹配'],['点击',1],['花费',1],['订单',1],['转化率',1],['上期 ACoS',1],['本期 ACoS',1],['篮子']],r);}]);
+panels.push(['搜索词',function(){return '<p class="lead">每个搜索词可以展开，看它被哪几个活动匹配到、各自表现。同一个词，差的往往只是其中一个活动。「推测位置」是拿 CPC 和各广告位的 CPC 比出来的。</p><div class="filters" id="tf"></div><div id="tt"></div>';}]);
+panels.push(['下结论',function(){var V=D.verdict||[];var h=V.length?'<div class="verdict">'+V.map(function(v){return '<div class="vcard c'+esc(v.case)+'"><h3>'+esc(v.title)+'</h3><div class="lab">依据</div><ul>'+(v.evidence||[]).map(function(e){return '<li>'+esc(e)+'</li>';}).join('')+'</ul><div class="lab">动作</div><ul>'+(v.actions||[]).map(function(e){return '<li>'+esc(e)+'</li>';}).join('')+'</ul></div>';}).join('')+'</div>':'<div class="empty">本次没有结论</div>';
+  var C=D.checkYourself||[];if(C.length)h+='<div class="check"><h3>请你自己去查</h3>'+C.map(function(x){return '<p><b>'+esc(x.what)+'</b>：'+(x.items||[]).map(esc).join('；')+(x.how?'<br><span class="sub">'+esc(x.how)+'</span>':'')+'</p>';}).join('')+'</div>';return h;}]);
+panels.push(['本次用的参考值',function(){return thr();}]);
+function thr(){var T=D.thresholds||[];if(!T.length)return '';return '<h3 style="margin:18px 0 8px;font-size:15px;color:var(--ink)">本次用的参考值</h3>'+tbl([['项目'],['值'],['来源']],T.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.value)+'</td><td>'+esc(x.source)+'</td></tr>';}));}
+
+var tabs=document.getElementById('tabs'),box=document.getElementById('panels');
+panels.forEach(function(pn,i){var b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.id='t'+i;b.setAttribute('aria-controls','p'+i);b.setAttribute('aria-selected',i===0?'true':'false');
+  b.innerHTML=(i<8?'<span class="n">'+(i+1)+'</span>':'')+esc(pn[0]);tabs.appendChild(b);
+  var d=document.createElement('section');d.className='panel';d.id='p'+i;d.setAttribute('role','tabpanel');d.setAttribute('aria-labelledby','t'+i);d.hidden=i!==0;d.innerHTML=pn[1]();box.appendChild(d);
+  b.addEventListener('click',function(){Array.prototype.forEach.call(tabs.children,function(x,j){x.setAttribute('aria-selected',j===i?'true':'false');document.getElementById('p'+j).hidden=j!==i;});});});
+
+// 搜索词：筛选 + 展开
+var flt='all',q='',open={};
+var FL=[['all','全部'],['cut_noorder',BK.cut_noorder],['cut_loss',BK.cut_loss],['slight','略亏'],['effective','有效'],['insufficient','数据不够'],['new','新增'],['dear','变贵']];
+var tf=document.getElementById('tf');
+if(tf){tf.innerHTML=FL.map(function(f){return '<button class="chip" data-f="'+f[0]+'" aria-pressed="'+(f[0]==='all')+'">'+esc(f[1])+'</button>';}).join('')+'<input class="search" id="tq" type="search" placeholder="搜搜索词" aria-label="搜搜索词">';
+  tf.addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;flt=b.getAttribute('data-f');Array.prototype.forEach.call(tf.querySelectorAll('.chip'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});draw();});
+  document.getElementById('tq').addEventListener('input',function(e){q=e.target.value.trim().toLowerCase();draw();});draw();}
+function draw(){var T=(D.terms||[]).filter(function(x){var tg=x.tags||[];
+    if(flt==='new'&&tg.indexOf('新增')<0)return false;if(flt==='dear'&&tg.indexOf('变贵')<0)return false;
+    if(flt!=='all'&&flt!=='new'&&flt!=='dear'&&x.basket!==flt)return false;return !q||String(x.term).toLowerCase().indexOf(q)>=0;});
+  var rows=[];T.forEach(function(x,i){var id='r'+(D.terms||[]).indexOf(x),ch=x.children||[],isOpen=!!open[id];
+    rows.push('<tr><td>'+(ch.length?'<button class="exp" data-id="'+id+'" aria-expanded="'+isOpen+'" aria-label="展开匹配到的活动">'+chev+'</button>':'')+'<b>'+esc(x.term)+'</b>'+(x.tags||[]).map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join('')+(ch.length?'<span class="sub">　'+ch.length+' 个活动</span>':'')+'</td><td class="n">'+num(x.clicks)+'</td><td class="n">'+money(x.spend)+'</td><td class="n">'+num(x.orders)+'</td><td class="n">'+money(x.cpc)+'</td><td class="n">'+pct(x.acos)+'</td><td>'+esc(x.pos||'')+'</td><td>'+badge(x.basket)+'</td></tr>');
+    if(isOpen)ch.forEach(function(y){rows.push('<tr class="child"><td>'+esc(y.campaign)+' / '+esc(y.adGroup)+'<div class="sub">投放：'+esc(y.keyword)+'</div></td><td class="n">'+num(y.clicks)+'</td><td class="n">'+money(y.spend)+'</td><td class="n">'+num(y.orders)+'</td><td class="n">'+money(y.cpc)+'</td><td class="n">'+pct(y.acos)+'</td><td></td><td>'+badge(y.basket)+'</td></tr>');});});
+  document.getElementById('tt').innerHTML=tbl([['搜索词'],['点击',1],['花费',1],['订单',1],['CPC',1],['ACoS',1],['推测位置'],['篮子']],rows,'没有符合条件的搜索词');
+  Array.prototype.forEach.call(document.querySelectorAll('#tt .exp'),function(b){b.addEventListener('click',function(){var id=b.getAttribute('data-id');open[id]=!open[id];draw();});});}
+})();
+</script>
+</body>
+</html>
